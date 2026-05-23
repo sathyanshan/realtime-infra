@@ -1,0 +1,48 @@
+jobmanager.rpc.address: flink-jobmanager
+taskmanager.numberOfTaskSlots: 4
+
+# Memory Setup
+jobmanager.memory.process.size: 1024m
+taskmanager.memory.process.size: 2048m
+
+parallelism.default: 2
+
+# -------------------------
+# State backend
+# -------------------------
+state.backend: rocksdb
+state.backend.rocksdb.localdir: /flink/rocksdb
+state.backend.rocksdb.incremental: true
+
+# -------------------------
+# Checkpoints
+# -------------------------
+state.checkpoints.dir: s3://flink-checkpoints/checkpoints
+state.savepoints.dir: s3://flink-savepoints/savepoints
+execution.checkpointing.interval: 60 s
+
+# -------------------------
+# S3 / MinIO
+# -------------------------
+s3.endpoint: http://minio:9000
+s3.access-key: minioadmin
+s3.secret-key: minioadmin
+s3.path.style.access: true
+s3.region: us-east-1
+
+# -------------------------
+# AWS (for Iceberg S3FileIO)
+# -------------------------
+aws.access-key-id: minioadmin
+aws.secret-access-key: minioadmin
+aws.endpoint: http://minio:9000
+aws.region: us-east-1
+aws.s3.path-style-access: true
+
+# -------------------------
+# Iceberg Hadoop Catalog
+# -------------------------
+table.catalog.iceberg: hadoop
+table.catalog.iceberg.warehouse: s3://iceberg/
+blob.server.port: 6124
+query.server.port: 6125

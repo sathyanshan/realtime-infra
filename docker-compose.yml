@@ -1,0 +1,137 @@
+services:
+  # --------------------
+  # Kafka
+  # --------------------
+  kafka:
+    image: apache/kafka:3.7.0
+    ports:
+      - "9092:9092"
+    networks:
+      - kafka-net
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    environment:
+      KAFKA_CLUSTER_ID: PLmTn1MYRXmbwwWHQFh7aA
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://realtime-infra-kafka-1:9092,EXTERNAL://localhost:29092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      # 🔥 critical for single node
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+      # 🔥 ensure internal topics can be created
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui
+    ports:
+      - "8080:8080"
+    networks:
+      - kafka-net
+    environment:
+      - KAFKA_CLUSTERS_0_NAME=local
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092
+    depends_on:
+      - kafka
+
+
+  # --------------------
+  # MinIO
+  # --------------------
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+
+#  # --------------------
+#  # Plugin fetcher
+#  # --------------------
+#  plugin-fetcher:
+#    build: ./plugin-fetcher
+#    volumes:
+#      - ./plugins:/plugins
+
+  # --------------------
+  # Iceberg REST (custom)
+  # --------------------
+  iceberg:
+    image: tabulario/iceberg-rest:1.5.0
+    depends_on:
+      - minio
+    ports:
+      - "8181:8181"
+    environment:
+      - CATALOG_WAREHOUSE=s3://iceberg/
+      - CATALOG_IO__IMPL=org.apache.iceberg.aws.s3.S3FileIO
+      - CATALOG_S3_ACCESS__KEY__ID=minioadmin
+      - CATALOG_S3_SECRET__ACCESS__KEY=minioadmin
+      - AWS_REGION=us-east-1
+      - CATALOG_S3_ENDPOINT=http://minio:9000
+      - CATALOG_S3_PATH__STYLE__ACCESS=true
+
+  # --------------------
+  # Flink JobManager
+  # --------------------
+  flink-jobmanager:
+    build: ./flink
+#    image: flink:1.18.1-scala_2.12
+    command: jobmanager
+    ports:
+      - "8081:8081"
+    depends_on:
+      - kafka
+      - kafka-ui
+#      - plugin-fetcher
+      - iceberg
+    volumes:
+      - ./volumes/rocksdb:/flink/rocksdb
+    environment:
+      JOB_MANAGER_RPC_ADDRESS: flink-jobmanager
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://minio:9000
+      AWS_S3_FORCE_PATH_STYLE: "true"
+
+  # --------------------
+  # Flink TaskManager
+  # --------------------
+  flink-taskmanager:
+    build: ./flink
+#    image: flink:1.18.1-scala_2.12
+    command: taskmanager
+    depends_on:
+      - flink-jobmanager
+    volumes:
+      - ./volumes/rocksdb:/flink/rocksdb
+    environment:
+      JOB_MANAGER_RPC_ADDRESS: flink-jobmanager
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://minio:9000
+      AWS_S3_FORCE_PATH_STYLE: "true"
+
+volumes:
+  minio_data:
+  flink_state:
+  kafka-data:
+
+networks:
+  kafka-net:
+    driver: bridge

@@ -1,0 +1,42 @@
+<!--<project xmlns="http://maven.apache.org/POM/4.0.0"-->
+<!--         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"-->
+<!--         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0-->
+<!--         http://maven.apache.org/xsd/maven-4.0.0.xsd">-->
+
+<!--  <modelVersion>4.0.0</modelVersion>-->
+
+<!--  <groupId>infra</groupId>-->
+<!--  <artifactId>flink-plugins</artifactId>-->
+<!--  <version>1.0</version>-->
+<!--  <packaging>pom</packaging>-->
+
+<!--  <properties>-->
+<!--    <flink.version>1.18.1</flink.version>-->
+<!--    <iceberg.version>1.5.0</iceberg.version>-->
+<!--  </properties>-->
+
+<!--  <dependencies>-->
+
+<!--    &lt;!&ndash; Flink S3 filesystem &ndash;&gt;-->
+<!--    <dependency>-->
+<!--      <groupId>org.apache.flink</groupId>-->
+<!--      <artifactId>flink-s3-fs-hadoop</artifactId>-->
+<!--      <version>${flink.version}</version>-->
+<!--    </dependency>-->
+
+<!--    &lt;!&ndash; Iceberg Flink runtime &ndash;&gt;-->
+<!--    <dependency>-->
+<!--      <groupId>org.apache.iceberg</groupId>-->
+<!--      <artifactId>iceberg-flink-runtime-1.18</artifactId>-->
+<!--      <version>${iceberg.version}</version>-->
+<!--    </dependency>-->
+
+<!--    &lt;!&ndash; Iceberg AWS (MinIO/S3) &ndash;&gt;-->
+<!--    <dependency>-->
+<!--      <groupId>org.apache.iceberg</groupId>-->
+<!--      <artifactId>iceberg-aws</artifactId>-->
+<!--      <version>${iceberg.version}</version>-->
+<!--    </dependency>-->
+
+<!--  </dependencies>-->
+<!--</project>-->
