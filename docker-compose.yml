@@ -27,6 +27,7 @@ services:
     image: apache/kafka:3.7.0
     ports:
       - "9092:9092"
+      - "29092:29092"
     networks:
       - kafka-net
     volumes:
@@ -136,7 +137,7 @@ services:
 #      - plugin-fetcher
       - iceberg
     volumes:
-      - ./volumes/rocksdb:/flink/rocksdb
+      - ./risk-engine:/opt/flink/jobs
     environment:
       JOB_MANAGER_RPC_ADDRESS: flink-jobmanager
       AWS_ACCESS_KEY_ID: minioadmin
@@ -158,7 +159,7 @@ services:
     networks:
       - kafka-net
     volumes:
-      - ./volumes/rocksdb:/flink/rocksdb
+      - ./risk-engine:/opt/flink/jobs
     environment:
       JOB_MANAGER_RPC_ADDRESS: flink-jobmanager
       AWS_ACCESS_KEY_ID: minioadmin

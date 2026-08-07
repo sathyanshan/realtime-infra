@@ -22,7 +22,12 @@ CREATE CATALOG warehouse WITH (
    's3.secret-key'='minioadmin',
    's3.path-style-access'='true'
 );
-> 
+
+
+docker exec -it realtime-infra-flink-jobmanager-1 /opt/flink/bin/sql-client.sh
+
+//USE THIS
+
 > CREATE CATALOG warehouse WITH (
   'type' = 'iceberg',
   'catalog-impl' = 'org.apache.iceberg.rest.RESTCatalog',

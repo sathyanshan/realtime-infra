@@ -11,7 +11,7 @@ parallelism.default: 2
 # State backend
 # -------------------------
 state.backend: rocksdb
-state.backend.rocksdb.localdir: /flink/rocksdb
+state.backend.rocksdb.localdir: /opt/flink/rocksdb
 state.backend.rocksdb.incremental: true
 
 # -------------------------

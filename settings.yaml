@@ -1,0 +1,10 @@
+default:
+  fake_data:
+    facility_count: 100
+    customer_count: 5000
+  postgres:
+    url: postgresql+psycopg2://localhost:5432/appdb
+  kafka:
+    bootstrap_servers: localhost:29092
+    topic: t_trades
+    flush_timeout_seconds: 10
