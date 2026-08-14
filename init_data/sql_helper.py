@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
-from init_data.config import settings
+from config.config import settings
 
 
 def create_db_engine():
@@ -61,7 +61,7 @@ VALUES (
 
 facility_fetch_sql = text(""" SELECT * FROM trades.app_facilities""")
 
-customer_fetch_sql = text("""SELECT * FROM trades.app_customers""")
+customer_fetch_sql = text("""SELECT * FROM trades.app_customers """)
 
 def insert_facility(engine, rows):
     if not rows:

@@ -6,7 +6,7 @@ from typing import Any
 
 from confluent_kafka import Producer
 
-from init_data.config import settings
+from config.config import settings
 
 
 logger = logging.getLogger(__name__)

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 import random
 import uuid
 
-from init_data.config import settings
+from config.config import settings
 from init_data.sql_helper import create_db_engine, fetch_customers
 from kafka.generator.producer import KafkaProducer
 
@@ -37,7 +37,7 @@ def generate_trade(customers):
     customer = random.choice(customers)
     trade_date = datetime.now(timezone.utc)
     value_date = trade_date.date() + timedelta(
-        days=2 if trade_type == "SPOT" else random.randint(7, 365)
+        days=2 if trade_type in ("SPOT", "FORWARD") else random.randint(7, 365)
     )
     buy_amount = round(random.uniform(10_000, 1_000_000), 2)
     market_rate = round(random.uniform(0.5, 100.0), 6)
@@ -47,7 +47,7 @@ def generate_trade(customers):
     now = trade_date.isoformat()
 
     return {
-        "trade_id": f"TRD-{uuid.uuid4()}",
+        "trade_id": f"T{trade_date.strftime('%Y%m%d%H%M%S%f')}{uuid.uuid4().hex[:8]}",
         "customerid": customer["customerid"],
         "trade_date": now,
         "value_date": value_date.isoformat(),
@@ -74,9 +74,9 @@ def main():
 
     topic = settings.get("kafka.topic")
     producer = KafkaProducer()
-
+    val = 0
     try:
-        while True:
+        while val < 30:
             trade = generate_trade(customers)
             producer.produce(topic, trade, key=trade["customerid"])
             pending_messages = producer.flush(KAFKA_TIMEOUT)
@@ -84,6 +84,7 @@ def main():
                 raise RuntimeError(f"{pending_messages} Kafka messages were not delivered")
 
             print(f"Published trade {trade['trade_id']} to {topic}")
+            val = val + 1
     except KeyboardInterrupt:
         print("Stopping trade generator...")
 

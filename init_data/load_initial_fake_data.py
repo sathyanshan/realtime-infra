@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from faker import Faker
-from init_data.config import settings
+from config.config import settings
 from init_data.sql_helper import (
     create_db_engine,
     fetch_facilities,
@@ -102,6 +102,7 @@ def generate_customers(engine, facilities):
 def retrieve_customers(engine):
     customers = fetch_customers(engine)
     print(len(customers))
+    return customers
 
 
 def main():
