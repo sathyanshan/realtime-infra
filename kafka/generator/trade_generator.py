@@ -76,7 +76,7 @@ def main():
     producer = KafkaProducer()
     val = 0
     try:
-        while val < 30:
+        while val < 9000:
             trade = generate_trade(customers)
             producer.produce(topic, trade, key=trade["customerid"])
             pending_messages = producer.flush(KAFKA_TIMEOUT)

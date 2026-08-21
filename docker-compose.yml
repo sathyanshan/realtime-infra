@@ -179,59 +179,59 @@ services:
     command: redis-server --requirepass redisuser --appendonly yes
     restart: unless-stopped
 
-  pinot-zookeeper:
-    image: zookeeper:3.9
-    container_name: pinot-zookeeper
-    restart: unless-stopped
-    environment:
-      ZOO_MY_ID: 1
-      ZOO_PORT: 2181
-      ZOO_SERVERS: server.1=pinot-zookeeper:2888:3888;2181
-    ports:
-      - "2181:2181"
-    networks:
-      - data-network
-
-  pinot-controller:
-    image: apachepinot/pinot:1.4.0
-    container_name: pinot-controller
-    command: >
-      StartController
-      -zkAddress pinot-zookeeper:2181
-    depends_on:
-      - pinot-zookeeper
-    ports:
-      - "9002:9000"
-    networks:
-      - data-network
-
-  pinot-broker:
-    image: apachepinot/pinot:1.4.0
-    container_name: pinot-broker
-    command: >
-      StartBroker
-      -zkAddress pinot-zookeeper:2181
-    depends_on:
-      - pinot-zookeeper
-      - pinot-controller
-    ports:
-      - "8099:8099"
-    networks:
-      - data-network
-
-  pinot-server:
-    image: apachepinot/pinot:1.4.0
-    container_name: pinot-server
-    command: >
-      StartServer
-      -zkAddress pinot-zookeeper:2181
-    depends_on:
-      - pinot-zookeeper
-      - pinot-controller
-    ports:
-      - "8098:8098"
-    networks:
-      - data-network
+#  pinot-zookeeper:
+#    image: zookeeper:3.9
+#    container_name: pinot-zookeeper
+#    restart: unless-stopped
+#    environment:
+#      ZOO_MY_ID: 1
+#      ZOO_PORT: 2181
+#      ZOO_SERVERS: server.1=pinot-zookeeper:2888:3888;2181
+#    ports:
+#      - "2181:2181"
+#    networks:
+#      - data-network
+#
+#  pinot-controller:
+#    image: apachepinot/pinot:1.4.0
+#    container_name: pinot-controller
+#    command: >
+#      StartController
+#      -zkAddress pinot-zookeeper:2181
+#    depends_on:
+#      - pinot-zookeeper
+#    ports:
+#      - "9002:9000"
+#    networks:
+#      - data-network
+#
+#  pinot-broker:
+#    image: apachepinot/pinot:1.4.0
+#    container_name: pinot-broker
+#    command: >
+#      StartBroker
+#      -zkAddress pinot-zookeeper:2181
+#    depends_on:
+#      - pinot-zookeeper
+#      - pinot-controller
+#    ports:
+#      - "8099:8099"
+#    networks:
+#      - data-network
+#
+#  pinot-server:
+#    image: apachepinot/pinot:1.4.0
+#    container_name: pinot-server
+#    command: >
+#      StartServer
+#      -zkAddress pinot-zookeeper:2181
+#    depends_on:
+#      - pinot-zookeeper
+#      - pinot-controller
+#    ports:
+#      - "8098:8098"
+#    networks:
+#      - data-network
 
 volumes:
   minio_data:
